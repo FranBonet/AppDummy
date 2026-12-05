@@ -1,43 +1,46 @@
-# AppDummy v1 — G-APPDUMMY-V1
+# AppDummy v2 — G-APPDUMMY-V2
 
 Francisco Manuel Bonet López · 10160293
 
 ## Qué hace
 
-La bienvenida valida el nombre y lo conserva al rotar.
-El catálogo muestra cinco libros en dos columnas y combina la búsqueda por título y el filtro por autor.
-Cada tarjeta permite marcar el libro como favorito o leído y compartir su título y autor.
-La pantalla de permisos comprueba y solicita el acceso a la cámara.
+La app abre una bienvenida y presenta un catálogo con búsqueda por título y filtro por autor.
+Cada libro tiene una ficha y se puede marcar como favorito o leído y compartir.
+La pestaña Favoritos muestra los libros marcados. El listado da acceso al permiso de cámara.
 
-## Estructura
+## Arquitectura
 
-- `MainActivity.kt` inicia la bienvenida y aplica el tema de la aplicación.
-- `PantallaBienvenida.kt` valida el nombre y conserva el campo al recrear la pantalla.
-- `LibroUI.kt` define los datos y los estados de cada libro.
-- `PantallaListado.kt` mantiene la colección y aplica la búsqueda y el filtro.
-- `ItemLibro.kt` muestra los datos y la portada del libro y ofrece sus tres acciones.
-- `PantallaGestionPermisos.kt` muestra el estado del permiso de cámara y abre los ajustes cuando corresponde.
+`Pantallas Compose ↔ ViewModel ↔ LibrosRepository → datos estáticos`
+
+- `Libro` representa los datos y las marcas de cada libro.
+- `LibrosRepository` proporciona el catálogo inicial.
+- `LibrosViewModel` carga y filtra el catálogo y gestiona las marcas. Expone estado y eventos.
+- `LibrosUiState` representa la carga, los datos o un error.
+- `DetalleViewModel` lee el ID de la ruta y obtiene el libro del estado compartido.
+- `AppNavigation` define los destinos y pasa callbacks a las pantallas.
+- `AppDummyBottomBar` muestra las pestañas y refleja cuál está activa.
+
+## Grafo de navegación
+
+`Inicio → Listado ↔ Favoritos`. Al entrar se elimina Inicio de la pila. Atrás desde Listado cierra la app.
+Desde Listado y Favoritos se abre `Detalle(id: Int)`. Desde Listado también se abre Permisos.
+Detalle y Permisos vuelven con `navigateUp()`. Las pestañas guardan y restauran su estado con `popUpTo`, `saveState` y `restoreState`, y evitan duplicados con `launchSingleTop`.
 
 ## Dependencias añadidas
 
 | Librería | Para qué |
 | --- | --- |
-| Material Icons Extended | Iconos de libros, filtros y acciones. |
-| Coil Compose y Coil Network OkHttp | Mostrar portadas locales y descargar las remotas. |
-
-## Permisos declarados
-
-| Permiso | Por qué es necesario |
-| --- | --- |
-| `INTERNET` | Descargar las portadas que tienen URL. |
-| `CAMERA` | Practicar la solicitud de acceso a la cámara en tiempo de ejecución. |
+| Lifecycle ViewModel Compose y Runtime Compose | Crear ViewModels con una Factory y observar el estado con el ciclo de vida. |
+| Kotlinx Coroutines Android y Test | Ejecutar corrutinas en Android y controlar su ejecución en las pruebas. |
+| Navigation Compose | Declarar el grafo y gestionar la pila. |
+| Plugin Kotlin Serialization y Kotlinx Serialization JSON | Habilitar las rutas tipadas. |
 
 ## Decisiones propias
 
-1. Validar el nombre tras quitar los espacios de los extremos, para que no cuenten para el mínimo.
-2. Dar a las portadas una proporción de 2:3, para conservar espacio para los datos y botones.
-3. Volver a comprobar el permiso al regresar de Ajustes, para reflejar el cambio en pantalla.
+1. Compartir el ViewModel del catálogo para que las marcas coincidan en las tres pantallas.
+2. Pasar sólo el ID al detalle para consultar siempre el libro actualizado.
+3. Emitir el aviso de favoritos con SharedFlow sin repetición para que no reaparezca al rotar.
 
 ## Limitaciones conocidas
 
-Las pantallas se ejecutan de forma independiente. La colección es de ejemplo y los cambios de favorito y leído se pierden al cerrar el listado. La pantalla de permisos comprueba el acceso, pero no toma fotos.
+El catálogo es estático y las marcas se pierden al cerrar el proceso. Las portadas remotas necesitan conexión.
