@@ -52,25 +52,17 @@ fun ItemLibro(
                 .padding(8.dp)
         ) {
             Text(libro.titulo, style = MaterialTheme.typography.titleSmall)
-            // Si la portada es una URL web válida, la descargamos con Coil y efecto crossfade
-            if (Patterns.WEB_URL.matcher(libro.cover).matches())
-                AsyncImage(
-                    model = ImageRequest.Builder(context)
-                        .data(libro.cover)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = "Portada de ${libro.titulo}",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.width(200.dp).aspectRatio(2f / 3f)
-                )
-            else // Si no tiene URL válida, mostramos el recurso local res/drawable/nocover.jpg
-                AsyncImage(
-                    model = R.drawable.nocover,
-                    contentDescription = "Portada de ${libro.titulo}",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.width(200.dp).aspectRatio(2f / 3f)
-                )
-
+            val portada = if (Patterns.WEB_URL.matcher(libro.cover).matches()) {
+                ImageRequest.Builder(context).data(libro.cover).crossfade(true).build()
+            } else {
+                R.drawable.nocover
+            }
+            AsyncImage(
+                model = portada,
+                contentDescription = "Portada de ${libro.titulo}",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.width(200.dp).aspectRatio(2f / 3f)
+            )
             Text(
                 text = "${libro.autor} • ${libro.year}",
                 style = MaterialTheme.typography.bodySmall,
