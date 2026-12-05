@@ -1,4 +1,4 @@
-package edu.bonetfrancisco.appdummy
+package edu.bonetfrancisco.appdummy.screens.bienvenida
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState

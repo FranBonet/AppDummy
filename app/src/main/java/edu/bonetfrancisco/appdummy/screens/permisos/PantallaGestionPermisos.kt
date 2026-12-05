@@ -1,4 +1,4 @@
-package edu.bonetfrancisco.appdummy
+package edu.bonetfrancisco.appdummy.screens.permisos
 
 import android.Manifest
 import android.content.Intent
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CameraAlt
@@ -28,6 +29,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +53,7 @@ sealed class EstadoPermiso {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PantallaGestionPermisos(modifier: Modifier = Modifier) {
+fun PantallaGestionPermisos(onVolver: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val activity = LocalActivity.current
 
@@ -92,7 +94,16 @@ fun PantallaGestionPermisos(modifier: Modifier = Modifier) {
 
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text("Permisos de AppDummy") }) }
+        topBar = {
+            TopAppBar(
+                title = { Text("Permisos de AppDummy") },
+                navigationIcon = {
+                    IconButton(onClick = onVolver) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                    }
+                }
+            )
+        }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -166,6 +177,6 @@ fun PantallaGestionPermisos(modifier: Modifier = Modifier) {
 @Composable
 fun PantallaGestionPermisosPreview() {
     AppDummyTheme {
-        PantallaGestionPermisos()
+        PantallaGestionPermisos(onVolver = {})
     }
 }
