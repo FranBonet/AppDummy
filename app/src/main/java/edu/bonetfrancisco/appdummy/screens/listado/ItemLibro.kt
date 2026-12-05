@@ -1,6 +1,10 @@
-package edu.bonetfrancisco.appdummy
+package edu.bonetfrancisco.appdummy.screens.listado
 
+import edu.bonetfrancisco.appdummy.R
+
+import edu.bonetfrancisco.appdummy.data.model.Libro
 import android.content.Intent
+import androidx.compose.foundation.clickable
 import android.util.Patterns
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,13 +37,15 @@ import edu.bonetfrancisco.appdummy.ui.theme.AppDummyTheme
 
 @Composable
 fun ItemLibro(
-    libro: LibroUI,
+    libro: Libro,
     onToggleLeido: (Int) -> Unit,
     onToggleFavorito: (Int) -> Unit,
+    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    Card(modifier = modifier.fillMaxWidth()) {
+    val cardModifier = if (onClick == null) modifier else modifier.clickable(onClick = onClick)
+    Card(modifier = cardModifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -120,7 +126,7 @@ fun ItemLibro(
 fun ItemLibroPreview() {
     AppDummyTheme {
         ItemLibro(
-            libro = LibroUI(
+            libro = Libro(
                 id = 4,
                 titulo = "Cementerio de Animales",
                 autor = "Stephen King",
@@ -128,7 +134,8 @@ fun ItemLibroPreview() {
                 leido = true
             ),
             onToggleLeido = {},
-            onToggleFavorito = {}
+            onToggleFavorito = {},
+            onClick = {}
         )
     }
 }
