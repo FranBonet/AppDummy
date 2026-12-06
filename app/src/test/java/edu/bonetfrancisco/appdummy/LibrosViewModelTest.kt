@@ -53,5 +53,9 @@ class LibrosViewModelTest {
         val estado = viewModel.estado.value as LibrosUiState.Exito
         assertEquals(3, estado.librosFiltrados.single().id)
         assertTrue(estado.librosFiltrados.single().esFavorito)
+
+        viewModel.buscar(" ")
+        val sinTexto = viewModel.estado.value as LibrosUiState.Exito
+        assertEquals(listOf(2, 3), sinTexto.librosFiltrados.map { it.id })
     }
 }

@@ -11,7 +11,7 @@ sealed class LibrosUiState {
     ) : LibrosUiState() {
         val autores = listOf("Todos") + libros.map { it.autor }.distinct().sorted()
         val librosFiltrados = libros.filter {
-            it.titulo.contains(busqueda, ignoreCase = true) &&
+            (busqueda.isBlank() || it.titulo.contains(busqueda, ignoreCase = true)) &&
                 (autorSeleccionado == "Todos" || it.autor == autorSeleccionado)
         }
     }
