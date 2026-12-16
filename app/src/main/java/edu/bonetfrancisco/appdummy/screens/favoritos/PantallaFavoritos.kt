@@ -25,15 +25,15 @@ import edu.bonetfrancisco.appdummy.screens.listado.LibrosViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PantallaFavoritos(viewModel: LibrosViewModel, onNavegaADetalle: (Int) -> Unit) {
-    val estado by viewModel.estado.collectAsStateWithLifecycle()
+fun PantallaFavoritos(viewModel: LibrosViewModel, onNavegaADetalle: (String) -> Unit) {
+    val estado by viewModel.favoritos.collectAsStateWithLifecycle()
     Scaffold(topBar = { TopAppBar(title = { Text("Favoritos") }) }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
             when (val actual = estado) {
                 LibrosUiState.Cargando -> CircularProgressIndicator()
                 is LibrosUiState.Error -> Text(actual.mensaje)
                 is LibrosUiState.Exito -> {
-                    val favoritos = actual.libros.filter { it.esFavorito }
+                    val favoritos = actual.libros
                     if (favoritos.isEmpty()) {
                         Text("No hay libros favoritos")
                     } else {

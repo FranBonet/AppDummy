@@ -27,8 +27,8 @@ import edu.bonetfrancisco.appdummy.screens.listado.ItemLibro
 @Composable
 fun PantallaDetalle(
     viewModel: DetalleViewModel,
-    onToggleLeido: (Int) -> Unit,
-    onToggleFavorito: (Int) -> Unit,
+    onToggleLeido: (String) -> Unit,
+    onToggleFavorito: (String) -> Unit,
     onVolver: () -> Unit
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()

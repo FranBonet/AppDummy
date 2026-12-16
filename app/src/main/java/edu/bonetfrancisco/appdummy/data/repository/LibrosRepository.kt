@@ -1,11 +1,13 @@
 package edu.bonetfrancisco.appdummy.data.repository
 
+import edu.bonetfrancisco.appdummy.data.datasource.local.LocalDataSource
 import edu.bonetfrancisco.appdummy.data.model.Libro
+import kotlinx.coroutines.flow.onStart
 
-class LibrosRepository {
-    private val libros = listOf(
+class LibrosRepository(private val local: LocalDataSource) {
+    private val librosIniciales = listOf(
         Libro(
-            id = 1,
+            id = "local-1",
             titulo = "Proyecto Hail Mary",
             autor = "Andy Weir",
             year = 2021,
@@ -15,7 +17,7 @@ class LibrosRepository {
             leido = false
         ),
         Libro(
-            id = 2,
+            id = "local-2",
             titulo = "Juego de tronos",
             autor = "George R.R. Martin",
             year = 1996,
@@ -25,7 +27,7 @@ class LibrosRepository {
             leido = true
         ),
         Libro(
-            id = 3,
+            id = "local-3",
             titulo = "Festín de cuervos",
             autor = "George R.R. Martin",
             year = 2005,
@@ -35,7 +37,7 @@ class LibrosRepository {
             leido = false
         ),
         Libro(
-            id = 4,
+            id = "local-4",
             titulo = "Cementerio de Animales",
             autor = "Stephen King",
             year = 1983,
@@ -45,7 +47,7 @@ class LibrosRepository {
             leido = true
         ),
         Libro(
-            id = 5,
+            id = "local-5",
             titulo = "El juego de Ender",
             autor = "Orson Scott Card",
             year = 1985,
@@ -56,5 +58,9 @@ class LibrosRepository {
         )
     )
 
-    fun obtenerLibros(): List<Libro> = libros
+    fun observarTodos() = local.observarTodos().onStart { local.insertarIniciales(librosIniciales) }
+    fun observarFavoritos() = local.observarFavoritos()
+    fun observarPorId(id: String) = local.observarPorId(id)
+    suspend fun cambiarFavorito(id: String) = local.cambiarFavorito(id)
+    suspend fun cambiarLeido(id: String) = local.cambiarLeido(id)
 }

@@ -38,8 +38,8 @@ import edu.bonetfrancisco.appdummy.ui.theme.AppDummyTheme
 @Composable
 fun ItemLibro(
     libro: Libro,
-    onToggleLeido: (Int) -> Unit,
-    onToggleFavorito: (Int) -> Unit,
+    onToggleLeido: (String) -> Unit,
+    onToggleFavorito: (String) -> Unit,
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -119,7 +119,7 @@ fun ItemLibroPreview() {
     AppDummyTheme {
         ItemLibro(
             libro = Libro(
-                id = 4,
+                id = "local-4",
                 titulo = "Cementerio de Animales",
                 autor = "Stephen King",
                 year = 1983,

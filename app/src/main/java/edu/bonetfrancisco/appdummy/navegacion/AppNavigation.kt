@@ -7,10 +7,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -34,7 +31,7 @@ fun AppNavigation() {
         entrada?.destination?.hasRoute<Favoritos>() == true -> Favoritos
         else -> null
     }
-    val abrirDetalle: (Int) -> Unit = { navController.navigate(Detalle(it)) }
+    val abrirDetalle: (String) -> Unit = { navController.navigate(Detalle(it)) }
     val volver: () -> Unit = { navController.navigateUp() }
 
     Scaffold(
@@ -72,9 +69,7 @@ fun AppNavigation() {
                 PantallaFavoritos(libros, abrirDetalle)
             }
             composable<Detalle> {
-                val detalle: DetalleViewModel = viewModel(factory = viewModelFactory {
-                    initializer { DetalleViewModel(createSavedStateHandle(), libros.estado) }
-                })
+                val detalle: DetalleViewModel = viewModel(factory = DetalleViewModel.Factory)
                 PantallaDetalle(detalle, libros::cambiarLeido, libros::cambiarFavorito, volver)
             }
             composable<Permisos> {

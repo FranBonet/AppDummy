@@ -49,7 +49,7 @@ import androidx.lifecycle.repeatOnLifecycle
 @Composable
 fun PantallaListado(
     viewModel: LibrosViewModel,
-    onNavegaADetalle: (Int) -> Unit,
+    onNavegaADetalle: (String) -> Unit,
     onPermisos: () -> Unit
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -95,7 +95,7 @@ fun PantallaListado(
 private fun ListadoExito(
     estado: LibrosUiState.Exito,
     viewModel: LibrosViewModel,
-    onNavegaADetalle: (Int) -> Unit,
+    onNavegaADetalle: (String) -> Unit,
     modifier: Modifier
 ) {
     val busqueda = estado.busqueda
