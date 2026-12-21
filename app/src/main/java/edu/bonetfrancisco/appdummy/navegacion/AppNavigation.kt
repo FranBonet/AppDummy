@@ -19,6 +19,8 @@ import edu.bonetfrancisco.appdummy.screens.detalle.PantallaDetalle
 import edu.bonetfrancisco.appdummy.screens.favoritos.PantallaFavoritos
 import edu.bonetfrancisco.appdummy.screens.listado.LibrosViewModel
 import edu.bonetfrancisco.appdummy.screens.listado.PantallaListado
+import edu.bonetfrancisco.appdummy.screens.nuevo.NuevoLibroViewModel
+import edu.bonetfrancisco.appdummy.screens.nuevo.PantallaNuevoLibro
 import edu.bonetfrancisco.appdummy.screens.permisos.PantallaGestionPermisos
 
 @Composable
@@ -63,7 +65,16 @@ fun AppNavigation() {
                 })
             }
             composable<Listado> {
-                PantallaListado(libros, abrirDetalle) { navController.navigate(Permisos) }
+                PantallaListado(
+                    libros,
+                    abrirDetalle,
+                    onPermisos = { navController.navigate(Permisos) },
+                    onNuevoLibro = { navController.navigate(NuevoLibro) }
+                )
+            }
+            composable<NuevoLibro> {
+                val nuevo: NuevoLibroViewModel = viewModel(factory = NuevoLibroViewModel.Factory)
+                PantallaNuevoLibro(nuevo, onVolver = volver)
             }
             composable<Favoritos> {
                 PantallaFavoritos(libros, abrirDetalle)

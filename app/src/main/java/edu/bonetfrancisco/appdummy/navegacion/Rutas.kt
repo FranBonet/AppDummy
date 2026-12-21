@@ -7,3 +7,4 @@ import kotlinx.serialization.Serializable
 @Serializable data class Detalle(val id: String)
 @Serializable data object Favoritos
 @Serializable data object Permisos
+@Serializable data object NuevoLibro
