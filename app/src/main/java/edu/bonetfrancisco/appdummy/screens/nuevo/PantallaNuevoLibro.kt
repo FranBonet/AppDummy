@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import edu.bonetfrancisco.appdummy.screens.componentes.CaratulaLibro
 import edu.bonetfrancisco.appdummy.utils.Isbn
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,6 +66,7 @@ fun PantallaNuevoLibro(viewModel: NuevoLibroViewModel, onVolver: () -> Unit) {
                 ListItem(
                     headlineContent = { Text(libro.titulo) },
                     supportingContent = { Text(libro.autor) },
+                    leadingContent = { CaratulaLibro(libro, Modifier.size(36.dp, 54.dp)) },
                     modifier = Modifier.clickable { viewModel.seleccionar(libro) }
                 )
             }
@@ -72,6 +75,15 @@ fun PantallaNuevoLibro(viewModel: NuevoLibroViewModel, onVolver: () -> Unit) {
                     value = estado.autor,
                     onValueChange = viewModel::cambiarAutor,
                     label = { Text("Autor") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            item {
+                OutlinedTextField(
+                    value = estado.year,
+                    onValueChange = viewModel::cambiarYear,
+                    label = { Text("Año") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )

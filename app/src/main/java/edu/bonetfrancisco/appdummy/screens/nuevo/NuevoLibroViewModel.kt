@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 @OptIn(FlowPreview::class)
 class NuevoLibroViewModel(private val repositorio: LibrosRepository) : ViewModel() {
@@ -62,6 +63,10 @@ class NuevoLibroViewModel(private val repositorio: LibrosRepository) : ViewModel
         _estado.update { it.copy(autor = autor) }
     }
 
+    fun cambiarYear(year: String) {
+        _estado.update { it.copy(year = year) }
+    }
+
     fun cambiarIsbn(texto: String) {
         busquedaIsbn?.cancel()
         _estado.update {
@@ -95,6 +100,7 @@ class NuevoLibroViewModel(private val repositorio: LibrosRepository) : ViewModel
                 seleccionado = libro,
                 titulo = libro.titulo,
                 autor = libro.autor,
+                year = libro.year?.toString().orEmpty(),
                 isbn = libro.isbn,
                 sugerencias = emptyList(),
                 buscando = false,
@@ -109,8 +115,15 @@ class NuevoLibroViewModel(private val repositorio: LibrosRepository) : ViewModel
         _estado.update { it.copy(guardando = true, mensaje = null) }
         viewModelScope.launch {
             try {
-                val libro = actual.seleccionado ?: Libro(id = "isbn:${actual.isbn}", year = null)
-                repositorio.guardar(libro.copy(titulo = actual.titulo.trim(), autor = actual.autor.trim(), isbn = actual.isbn))
+                val libro = actual.seleccionado ?: Libro(id = "/local/${UUID.randomUUID()}")
+                repositorio.guardar(
+                    libro.copy(
+                        titulo = actual.titulo.trim(),
+                        autor = actual.autor.trim(),
+                        year = actual.year.toIntOrNull(),
+                        isbn = actual.isbn
+                    )
+                )
                 _estado.update { it.copy(guardando = false, guardado = true) }
             } catch (error: CancellationException) {
                 throw error

@@ -12,7 +12,7 @@ object RetrofitClient {
         OkHttpClient.Builder()
             .addInterceptor { cadena ->
                 val peticion = cadena.request().newBuilder()
-                    .header("User-Agent", "AppDummy/3 (FranBonet/AppDummy)")
+                    .header("User-Agent", OpenLibrary.USER_AGENT)
                     .build()
                 cadena.proceed(peticion)
             }
@@ -28,7 +28,7 @@ object RetrofitClient {
 
     val servicio: OpenLibraryApiService by lazy {
         Retrofit.Builder()
-            .baseUrl("https://openlibrary.org/")
+            .baseUrl(OpenLibrary.BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()

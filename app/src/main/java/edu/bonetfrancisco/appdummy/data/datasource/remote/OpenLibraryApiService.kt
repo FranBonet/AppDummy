@@ -9,17 +9,13 @@ interface OpenLibraryApiService {
     suspend fun buscarPorTitulo(
         @Query("title") titulo: String,
         @Query("limit") limite: Int = 10,
-        @Query("fields") campos: String = CAMPOS
+        @Query("fields") campos: String = OpenLibrary.CAMPOS
     ): BusquedaResponseDto
 
     @GET("search.json")
     suspend fun buscarPorIsbn(
         @Query("q") consulta: String,
         @Query("limit") limite: Int = 1,
-        @Query("fields") campos: String = CAMPOS
+        @Query("fields") campos: String = OpenLibrary.CAMPOS
     ): BusquedaResponseDto
-
-    companion object {
-        const val CAMPOS = "key,title,author_name,first_publish_year,isbn,cover_i"
-    }
 }

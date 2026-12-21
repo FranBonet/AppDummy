@@ -6,6 +6,7 @@ import edu.bonetfrancisco.appdummy.utils.Isbn
 data class NuevoLibroUiState(
     val titulo: String = "",
     val autor: String = "",
+    val year: String = "",
     val isbn: String = "",
     val sugerencias: List<Libro> = emptyList(),
     val buscando: Boolean = false,
@@ -15,6 +16,6 @@ data class NuevoLibroUiState(
     val seleccionado: Libro? = null
 ) {
     val puedeGuardar: Boolean
-        get() = titulo.isNotBlank() && autor.isNotBlank() && Isbn.esValido13(isbn) &&
-            !guardando && !guardado
+        get() = titulo.isNotBlank() && autor.isNotBlank() &&
+            (isbn.isBlank() || Isbn.esValido13(isbn)) && !buscando && !guardando && !guardado
 }
