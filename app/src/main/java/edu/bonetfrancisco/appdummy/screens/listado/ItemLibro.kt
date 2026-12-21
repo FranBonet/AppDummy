@@ -1,11 +1,8 @@
 package edu.bonetfrancisco.appdummy.screens.listado
 
-import edu.bonetfrancisco.appdummy.R
-
 import edu.bonetfrancisco.appdummy.data.model.Libro
 import android.content.Intent
 import androidx.compose.foundation.clickable
-import android.util.Patterns
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,13 +23,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
+import edu.bonetfrancisco.appdummy.screens.componentes.CaratulaLibro
 import edu.bonetfrancisco.appdummy.ui.theme.AppDummyTheme
 
 @Composable
@@ -52,15 +46,8 @@ fun ItemLibro(
                 .padding(8.dp)
         ) {
             Text(libro.titulo, style = MaterialTheme.typography.titleSmall)
-            val portada = if (Patterns.WEB_URL.matcher(libro.cover).matches()) {
-                ImageRequest.Builder(context).data(libro.cover).crossfade(true).build()
-            } else {
-                R.drawable.nocover
-            }
-            AsyncImage(
-                model = portada,
-                contentDescription = "Portada de ${libro.titulo}",
-                contentScale = ContentScale.Crop,
+            CaratulaLibro(
+                libro = libro,
                 modifier = Modifier.width(200.dp).aspectRatio(2f / 3f)
             )
             Text(
