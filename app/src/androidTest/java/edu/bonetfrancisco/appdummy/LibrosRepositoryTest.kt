@@ -5,6 +5,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import edu.bonetfrancisco.appdummy.data.datasource.local.AppDatabase
 import edu.bonetfrancisco.appdummy.data.datasource.local.LocalDataSource
+import edu.bonetfrancisco.appdummy.data.datasource.remote.RemoteDataSource
+import edu.bonetfrancisco.appdummy.data.datasource.remote.RetrofitClient
 import edu.bonetfrancisco.appdummy.data.model.Libro
 import edu.bonetfrancisco.appdummy.data.repository.LibrosRepository
 import kotlinx.coroutines.flow.first
@@ -27,7 +29,7 @@ class LibrosRepositoryTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         local = LocalDataSource(database)
-        repositorio = LibrosRepository(local)
+        repositorio = LibrosRepository(local, RemoteDataSource(RetrofitClient.servicio))
     }
 
     @After

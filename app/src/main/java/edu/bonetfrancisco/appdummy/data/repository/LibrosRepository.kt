@@ -1,10 +1,17 @@
 package edu.bonetfrancisco.appdummy.data.repository
 
 import edu.bonetfrancisco.appdummy.data.datasource.local.LocalDataSource
+import edu.bonetfrancisco.appdummy.data.datasource.remote.RemoteDataSource
 import edu.bonetfrancisco.appdummy.data.model.Libro
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.onStart
+import retrofit2.HttpException
+import java.io.IOException
 
-class LibrosRepository(private val local: LocalDataSource) {
+class LibrosRepository(
+    private val local: LocalDataSource,
+    private val remoto: RemoteDataSource
+) {
     private val librosIniciales = listOf(
         Libro(
             id = "local-1",
@@ -63,4 +70,26 @@ class LibrosRepository(private val local: LocalDataSource) {
     fun observarPorId(id: String) = local.observarPorId(id)
     suspend fun cambiarFavorito(id: String) = local.cambiarFavorito(id)
     suspend fun cambiarLeido(id: String) = local.cambiarLeido(id)
+    suspend fun guardar(libro: Libro) = local.guardar(libro)
+
+    suspend fun buscarPorTitulo(titulo: String) = consultarRed { remoto.buscarPorTitulo(titulo) }
+    suspend fun buscarPorIsbn(isbn: String) = consultarRed { remoto.buscarPorIsbn(isbn) }
+
+    private suspend fun <T> consultarRed(consulta: suspend () -> T): Result<T> = try {
+        Result.success(consulta())
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: IOException) {
+        Result.failure(IOException("No se pudo conectar con Open Library", error))
+    } catch (error: HttpException) {
+        val mensaje = when (error.code()) {
+            403 -> "Open Library ha rechazado la petición"
+            404 -> "Open Library no ha encontrado el recurso"
+            429 -> "Se ha alcanzado el límite de peticiones. Inténtalo más tarde"
+            else -> "Error de Open Library (HTTP ${error.code()})"
+        }
+        Result.failure(IllegalStateException(mensaje, error))
+    } catch (error: Exception) {
+        Result.failure(IllegalStateException("No se pudo leer la respuesta de Open Library", error))
+    }
 }
