@@ -13,5 +13,6 @@ data class Libro(
     @ColumnInfo(name = "isbn") val isbn: String = "",
     @ColumnInfo(name = "cover") val cover: String = "",
     @ColumnInfo(name = "es_favorito") val esFavorito: Boolean = false,
-    @ColumnInfo(name = "leido") val leido: Boolean = false
+    @ColumnInfo(name = "leido") val leido: Boolean = false,
+    @ColumnInfo(name = "actualizado_en", defaultValue = "0") val actualizadoEn: Long = 0
 )

@@ -4,6 +4,7 @@ import edu.bonetfrancisco.appdummy.data.datasource.local.LocalDataSource
 import edu.bonetfrancisco.appdummy.data.datasource.remote.RemoteDataSource
 import edu.bonetfrancisco.appdummy.data.model.Libro
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.onStart
 import retrofit2.HttpException
 import java.io.IOException
@@ -66,6 +67,8 @@ class LibrosRepository(
     )
 
     fun observarTodos() = local.observarTodos().onStart { local.insertarIniciales(librosIniciales) }
+    fun observarPorTitulo(texto: String) = local.observarPorTitulo(texto)
+    fun observarAutores() = local.observarAutores()
     fun observarFavoritos() = local.observarFavoritos()
     fun observarPorId(id: String) = local.observarPorId(id)
     suspend fun cambiarFavorito(id: String) = local.cambiarFavorito(id)
@@ -74,6 +77,41 @@ class LibrosRepository(
 
     suspend fun buscarPorTitulo(titulo: String) = consultarRed { remoto.buscarPorTitulo(titulo) }
     suspend fun buscarPorIsbn(isbn: String) = consultarRed { remoto.buscarPorIsbn(isbn) }
+
+    suspend fun sincronizarBiblioteca(forzar: Boolean): ResultadoSincronizacion {
+        local.insertarIniciales(librosIniciales)
+        val antesDe = if (forzar) Long.MAX_VALUE
+        else System.currentTimeMillis() - VIGENCIA_MILISEGUNDOS
+        val caducados = local.obtenerCaducados(antesDe, 20)
+        var actualizados = 0
+        var sinCoincidencia = 0
+        var errores = 0
+        var detalleError: String? = null
+
+        for ((indice, libro) in caducados.withIndex()) {
+            if (indice > 0) delay(1_100)
+            val resultado = buscarPorIsbn(libro.isbn)
+            val error = resultado.exceptionOrNull()
+            if (error != null) {
+                errores++
+                detalleError = error.message
+                val codigo = (error.cause as? HttpException)?.code()
+                if (error is IOException || codigo == 403 || codigo == 429) break
+                continue
+            }
+
+            val remoto = resultado.getOrNull()
+            val ahora = System.currentTimeMillis()
+            if (remoto == null) {
+                local.marcarComprobado(libro.id, ahora)
+                sinCoincidencia++
+            } else {
+                local.refrescarDesdeRed(libro.id, remoto, ahora)
+                actualizados++
+            }
+        }
+        return ResultadoSincronizacion(actualizados, sinCoincidencia, errores, detalleError)
+    }
 
     private suspend fun <T> consultarRed(consulta: suspend () -> T): Result<T> = try {
         Result.success(consulta())
@@ -91,5 +129,9 @@ class LibrosRepository(
         Result.failure(IllegalStateException(mensaje, error))
     } catch (error: Exception) {
         Result.failure(IllegalStateException("No se pudo leer la respuesta de Open Library", error))
+    }
+
+    private companion object {
+        const val VIGENCIA_MILISEGUNDOS = 7L * 24 * 60 * 60 * 1_000
     }
 }
