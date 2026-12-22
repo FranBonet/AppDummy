@@ -35,6 +35,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import edu.bonetfrancisco.appdummy.screens.componentes.BannerSinConexion
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +58,8 @@ fun PantallaListado(
     onNuevoLibro: () -> Unit
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    val hayConexion by viewModel.hayConexion.collectAsStateWithLifecycle()
+    val sincronizando by viewModel.estaSincronizando.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(viewModel, lifecycle) {
@@ -86,15 +90,24 @@ fun PantallaListado(
             )
         }
     ) { paddingValues ->
-        val contenido = Modifier.padding(paddingValues).fillMaxSize()
-        when (val actual = estado) {
-            LibrosUiState.Cargando -> Box(contenido, contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+        Column(Modifier.padding(paddingValues).fillMaxSize()) {
+            if (!hayConexion) BannerSinConexion()
+            PullToRefreshBox(
+                isRefreshing = sincronizando,
+                onRefresh = { viewModel.sincronizar(forzar = true) },
+                modifier = Modifier.weight(1f)
+            ) {
+                val contenido = Modifier.fillMaxSize()
+                when (val actual = estado) {
+                    LibrosUiState.Cargando -> Box(contenido, contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                    is LibrosUiState.Error -> Box(contenido, contentAlignment = Alignment.Center) {
+                        Text(actual.mensaje)
+                    }
+                    is LibrosUiState.Exito -> ListadoExito(actual, viewModel, onNavegaADetalle, contenido)
+                }
             }
-            is LibrosUiState.Error -> Box(contenido, contentAlignment = Alignment.Center) {
-                Text(actual.mensaje)
-            }
-            is LibrosUiState.Exito -> ListadoExito(actual, viewModel, onNavegaADetalle, contenido)
         }
     }
 }

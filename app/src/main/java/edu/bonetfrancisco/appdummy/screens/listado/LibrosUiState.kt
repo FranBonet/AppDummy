@@ -7,13 +7,12 @@ sealed class LibrosUiState {
     data class Exito(
         val libros: List<Libro>,
         val busqueda: String = "",
-        val autorSeleccionado: String = "Todos"
+        val autorSeleccionado: String = "Todos",
+        val autoresDisponibles: List<String> = emptyList()
     ) : LibrosUiState() {
-        val autores = listOf("Todos") + libros.map { it.autor }.distinct().sorted()
-        val librosFiltrados = libros.filter {
-            (busqueda.isBlank() || it.titulo.contains(busqueda, ignoreCase = true)) &&
-                (autorSeleccionado == "Todos" || it.autor == autorSeleccionado)
-        }
+        val autores = listOf("Todos") + autoresDisponibles
+        val librosFiltrados = if (autorSeleccionado == "Todos") libros
+            else libros.filter { it.autor == autorSeleccionado }
     }
 
     data class Error(val mensaje: String) : LibrosUiState()
